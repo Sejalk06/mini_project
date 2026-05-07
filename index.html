@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>LifeLink Blood Donation</title>
+
+<style>
+body {
+    font-family: Arial;
+    margin: 0;
+    background: white;
+}
+
+/* HEADER */
+.nav {
+    background: red;
+    color: white;
+    padding: 15px;
+    text-align: center;
+    font-size: 22px;
+    position: relative;
+}
+
+.profile-btn {
+    position: absolute;
+    right: 60px;
+    top: 10px;
+    cursor: pointer;
+}
+
+/* BLOOD DROPS */
+.drop {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: white;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+}
+.drop1 { top: 10px; left: 20px; }
+.drop2 { top: 10px; right: 20px; }
+
+.center-box {
+    width: 330px;
+    margin: 60px auto;
+    padding: 20px;
+    background: white;
+    border: 2px solid red;
+    border-radius: 12px;
+    text-align: center;
+}
+
+input, select {
+    width: 90%;
+    padding: 8px;
+    margin: 6px;
+}
+
+button {
+    padding: 10px;
+    background: red;
+    color: white;
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
+}
+button:hover { background: darkred; }
+
+.hidden { display: none; }
+
+/* DASHBOARD */
+.container {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    margin-top: 40px;
+    flex-wrap: wrap;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    width: 220px;
+    text-align: center;
+    border-radius: 10px;
+    border: 2px solid red;
+    cursor: pointer;
+    transition: 0.3s;
+}
+.card:hover {
+    background: #ffe5e5;
+    transform: scale(1.05);
+}
+
+/* LIST */
+.list {
+    width: 80%;
+    margin: 20px auto;
+}
+.item {
+    background: white;
+    margin: 10px;
+    padding: 12px;
+    border-left: 5px solid red;
+    border-radius: 8px;
+}
+.emergency {
+    border-left: 5px solid darkred;
+    background: #ffe5e5;
+}
+
+.search-box {
+    text-align: center;
+    margin-top: 10px;
+}
+
+iframe {
+    width: 100%;
+    height: 500px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIGNUP -->
+<div id="signup" class="center-box">
+<h2>❤️ WELCOME TO LIFELINK</h2>
+
+<input id="name" placeholder="Name"><br>
+<input id="email" placeholder="Email"><br>
+<input id="contact" placeholder="Contact"><br>
+
+<select id="blood">
+<option>A+</option><option>B+</option><option>O+</option>
+<option>AB+</option><option>A-</option><option>B-</option>
+<option>O-</option><option>AB-</option>
+</select><br>
+
+<input id="location" placeholder="Location"><br>
+
+<button onclick="login()">Create Account</button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="hidden">
+<div class="nav">
+🩸 LifeLink Blood Donation
+<div class="profile-btn" onclick="toggleProfile()">👤</div>
+<div class="drop drop1"></div>
+<div class="drop drop2"></div>
+</div>
+
+<div class="container">
+
+<div class="card" onclick="openForm('need')">
+<h3>🩸 Need Blood</h3>
+<p>Find urgent help</p>
+</div>
+
+<div class="card" onclick="openForm('donate')">
+<h3>❤️ Donate Blood</h3>
+<p>Save lives</p>
+</div>
+
+<div class="card" onclick="openCamps()">
+<h3>🏥 Blood Camps</h3>
+<p>Nearby camps</p>
+</div>
+
+<div class="card" onclick="openRecords()">
+<h3>📊 Dashboard</h3>
+<p>View requests</p>
+</div>
+
+</div>
+</div>
+
+<!-- FORM -->
+<div id="formPage" class="hidden center-box">
+<h3 id="formTitle"></h3>
+
+<input id="fName" placeholder="Name"><br>
+<input id="fEmail" placeholder="Email"><br>
+<input id="fContact" placeholder="Contact"><br>
+<input id="fLocation" placeholder="Location"><br>
+
+<select id="fBlood">
+<option>A+</option><option>B+</option><option>O+</option>
+<option>AB+</option><option>A-</option><option>B-</option>
+<option>O-</option><option>AB-</option>
+</select><br>
+
+<label><input type="checkbox" id="emergency"> Emergency</label><br><br>
+
+<button onclick="submitForm()">Submit</button>
+<button onclick="back()">Back</button>
+</div>
+
+<!-- RECORDS -->
+<div id="records" class="hidden">
+<div class="nav">
+📊 Requests Dashboard
+<div class="profile-btn" onclick="toggleProfile()">👤</div>
+<div class="drop drop1"></div>
+<div class="drop drop2"></div>
+</div>
+
+<div class="search-box">
+<input id="search" placeholder="Search by location or blood">
+<button onclick="searchData()">Search</button>
+</div>
+
+<div class="list">
+<h3 id="count"></h3>
+
+<h3>🙏 Need Blood</h3>
+<div id="needList"></div>
+
+<h3>❤️ Donors</h3>
+<div id="donorList"></div>
+</div>
+
+<button onclick="back()">Back</button>
+</div>
+
+<!-- CAMPS -->
+<div id="camps" class="hidden">
+<div class="nav">
+🏥 Blood Camps
+<div class="profile-btn" onclick="toggleProfile()">👤</div>
+<div class="drop drop1"></div>
+<div class="drop drop2"></div>
+</div>
+
+<div style="text-align:center; margin:15px;">
+<button onclick="findNearby()">📍 Find Nearby Camps</button>
+</div>
+
+<iframe id="mapFrame" src="https://www.google.com/maps?q=blood+bank&output=embed"></iframe>
+
+<button onclick="back()" style="margin:20px;">Back</button>
+</div>
+
+<!-- PROFILE -->
+<div id="profileBox" class="center-box hidden">
+<h3>👤 Your Profile</h3>
+<p id="pName"></p>
+<p id="pEmail"></p>
+<p id="pContact"></p>
+<p id="pBlood"></p>
+<p id="pLocation"></p>
+<button onclick="toggleProfile()">Close</button>
+</div>
+
+<script>
+
+let needData = JSON.parse(localStorage.getItem("need")) || [];
+let donorData = JSON.parse(localStorage.getItem("donor")) || [];
+let currentType = "";
+
+/* LOGIN */
+function login(){
+    let user = {
+        name: name.value,
+        email: email.value,
+        contact: contact.value,
+        blood: blood.value,
+        location: location.value
+    };
+    localStorage.setItem("user", JSON.stringify(user));
+    signup.style.display="none";
+    dashboard.style.display="block";
+}
+
+/* PROFILE */
+function toggleProfile(){
+    let data = JSON.parse(localStorage.getItem("user"));
+    if(!data) return;
+
+    pName.innerText = "Name: " + data.name;
+    pEmail.innerText = "Email: " + data.email;
+    pContact.innerText = "Contact: " + data.contact;
+    pBlood.innerText = "Blood: " + data.blood;
+    pLocation.innerText = "Location: " + data.location;
+
+    profileBox.classList.toggle("hidden");
+}
+
+/* FORM */
+function openForm(type){
+    currentType = type;
+    dashboard.style.display="none";
+    formPage.style.display="block";
+
+    formTitle.innerText =
+        type==="need" ? "🩸 Need Blood Form" : "❤️ Donate Blood Form";
+}
+
+/* AUTO MATCH */
+function autoMatch(){
+    for(let i=0;i<needData.length;i++){
+        for(let j=0;j<donorData.length;j++){
+            if(
+                needData[i].blood === donorData[j].blood &&
+                needData[i].location.toLowerCase() === donorData[j].location.toLowerCase()
+            ){
+                needData.splice(i,1);
+                donorData.splice(j,1);
+                localStorage.setItem("need", JSON.stringify(needData));
+                localStorage.setItem("donor", JSON.stringify(donorData));
+                alert("🤝 Match Found ❤️");
+                return;
+            }
+        }
+    }
+}
+
+/* SUBMIT */
+function submitForm(){
+    let data = {
+        name:fName.value,
+        email:fEmail.value,
+        contact:fContact.value,
+        location:fLocation.value,
+        blood:fBlood.value,
+        emergency:emergency.checked
+    };
+
+    if(currentType==="need"){
+        needData.push(data);
+    } else {
+        donorData.push(data);
+    }
+
+    localStorage.setItem("need", JSON.stringify(needData));
+    localStorage.setItem("donor", JSON.stringify(donorData));
+
+    autoMatch();
+
+    fName.value=fEmail.value=fContact.value=fLocation.value="";
+    emergency.checked=false;
+
+    back();
+}
+
+/* RECORDS */
+function openRecords(){
+    dashboard.style.display="none";
+    records.style.display="block";
+    render(needData, donorData);
+}
+
+function render(n,d){
+    count.innerText = "Requests: "+n.length+" | Donors: "+d.length;
+
+    needList.innerHTML="";
+    n.forEach(x=>{
+        needList.innerHTML += `<div class="item ${x.emergency?'emergency':''}">
+        ${x.name} | ${x.blood} | 📍 ${x.location} | 📞 ${x.contact}
+        </div>`;
+    });
+
+    donorList.innerHTML="";
+    d.forEach(x=>{
+        donorList.innerHTML += `<div class="item">
+        ${x.name} | ${x.blood} | 📍 ${x.location} | 📞 ${x.contact}
+        </div>`;
+    });
+}
+
+/* SEARCH */
+function searchData(){
+    let val = search.value.toLowerCase();
+
+    render(
+        needData.filter(x=>x.location.toLowerCase().includes(val)||x.blood.toLowerCase().includes(val)),
+        donorData.filter(x=>x.location.toLowerCase().includes(val)||x.blood.toLowerCase().includes(val))
+    );
+}
+
+/* CAMPS */
+function openCamps(){
+    dashboard.style.display="none";
+    camps.style.display="block";
+}
+
+function findNearby(){
+    if(navigator.geolocation){
+        navigator.geolocation.getCurrentPosition(pos=>{
+            let lat=pos.coords.latitude;
+            let lon=pos.coords.longitude;
+            mapFrame.src = `https://www.google.com/maps?q=blood+donation+camp&output=embed&ll=${lat},${lon}`;
+        });
+    }
+}
+
+/* BACK */
+function back(){
+    formPage.style.display="none";
+    records.style.display="none";
+    camps.style.display="none";
+    dashboard.style.display="block";
+}
+
+</script>
+
+</body>
+</html>
